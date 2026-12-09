@@ -9,10 +9,10 @@ public project. Licence: Apache-2.0.
 be. Never commit anything about a particular operator's infrastructure, private repositories,
 customers, credentials or internal plans. Keep that in the operator's own private repository.
 
-**Status (2026-11-10):** **implementation approved** (D30), following
-[docs/architecture.md](docs/architecture.md). Develop and test in isolation: no production
-deployments, and never touch any consumer's databases. Before the first production use, OQ-2,
-OQ-16 and OQ-21 must be done.
+**Status (2026-12-09):** **1.0.0 released**, following [docs/architecture.md](docs/architecture.md)
+(D30, D58). Develop and test in isolation: no production deployments, and never touch any
+consumer's databases. OQ-2 and OQ-16 are done; the last part of OQ-21 (in-region latency) is
+measured at the first production deployment.
 
 Read before any work:
 

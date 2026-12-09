@@ -1,0 +1,20 @@
+---
+title: Vydanie 1.0.0
+type: changelog
+date: 2026-12-09
+description: "Prvé stabilné vydanie Accquix Register. Celý cyklus aktualizácií na reálnych dátach skončí záznam po zázname rovnako ako nové načítanie."
+changelog:
+  category: Vydanie
+---
+
+Prvé stabilné vydanie. Program a jeho kontrakty sú tie z `1.0.0-rc.1`, bez zmeny: medzi kandidátom a vydaním sa
+nenašla žiadna chyba. Odteraz platí [Verzie a stabilita](/sk/api/stability).
+
+- **Celý cyklus aktualizácií, overený na reálnych dátach**: prvé načítanie z novembrového snapshotu Registra
+  právnických osôb, denné súbory každú hodinu, potom automatické mesačné porovnanie s decembrovým snapshotom.
+  V porovnaní s novým načítaním decembrového snapshotu bolo všetkých 2 299 816 aktívnych záznamov rovnakých: žiadny
+  nechýbal, žiadny nebol navyše, žiadny sa nelíšil. Žiadny súbor nebol odmietnutý.
+- **Vyhľadávanie zostáva rýchle aj počas mesačného porovnania**: bez chyby, p95 22 ms na lokálnom PostgreSQL 18.
+  Denné súbory už priniesli každú zmenu, takže porovnanie nezapísalo takmer nič.
+
+Úplný zoznam je v `CHANGELOG.md` v repozitári.
