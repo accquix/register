@@ -1,0 +1,20 @@
+---
+title: Release 1.0.0
+type: changelog
+date: 2026-12-09
+description: "The first stable release of Accquix Register. The full update cycle on the real data ends identical, record for record, to a fresh load."
+changelog:
+  category: Release
+---
+
+The first stable release. The program and its contracts are those of `1.0.0-rc.1`, unchanged: no defect was found
+between the candidate and the release. From now on they follow [Versions and stability](/api/stability).
+
+- **The full update cycle, checked on the real data**: a first load from the November snapshot of the Register of
+  Legal Entities, the daily files every hour, then the automatic monthly reconcile against the December snapshot.
+  Compared with a fresh load of the December snapshot, all 2 299 816 active records were identical: none missing,
+  none extra, none different. No file was rejected.
+- **Search stays fast during the monthly reconcile**: no error, and p95 22 ms on a local PostgreSQL 18. The daily
+  files had already brought every change, so the reconcile wrote almost nothing.
+
+The full list is in `CHANGELOG.md` in the repository.

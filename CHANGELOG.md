@@ -5,6 +5,22 @@ Every release of Accquix Register, newest first. The format follows
 [Semantic Versioning](https://semver.org). What counts as a breaking change, and how a change is
 announced, is in the [stability policy](docs/stability.md).
 
+## [1.0.0] — 2026-12-09
+
+The first stable release. The code and the contracts are those of `1.0.0-rc.1`, unchanged: no
+defect was found between the candidate and the release.
+
+### Verified
+
+- **The full RPO update cycle** on the real data (OQ-2): a bootstrap from the 2026-11-07 snapshot,
+  the daily files applied hourly, the automatic monthly reconcile against the 2026-12-05
+  snapshot, then the daily files after it. The reconcile wrote 0 new records and 1 change across
+  2.3 M, and marked 39 records absent. Compared with a fresh load of the same snapshot and the same daily files,
+  all 2 299 816 active records were identical, with no record missing, none extra and no hash
+  difference. No file was rejected. See [spike-results.md](docs/spike-results.md).
+- **Search during the monthly reconcile** (OQ-40, D58): no error, and latency at the level of a
+  quiet instance (p95 22 ms, p99 79 ms, local PostgreSQL 18).
+
 ## [1.0.0-rc.1] — 2026-11-12
 
 The first release candidate. The contracts below are frozen for 1.0.0: between this candidate and

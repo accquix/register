@@ -6,10 +6,10 @@ Accquix Register is a free, open-source service that builds and maintains your o
 database of Slovak companies and sole traders from the official public registers, with no
 commercial API subscription and no vendor lock-in.
 
-> **Status: release candidate, `1.0.0-rc.1`.** The API and the other contracts are frozen for
-> 1.0.0 ([stability policy](docs/stability.md)). Verified on the real data, including load tests on
-> managed PostgreSQL; the first monthly reconcile against a new RPO snapshot (about 5 December
-> 2026) is the last check before 1.0.0. See the [changelog](CHANGELOG.md).
+> **Status: `1.0.0`, stable.** The API and the other contracts follow the
+> [stability policy](docs/stability.md). Verified on the real data: load tests on managed
+> PostgreSQL, and a full update cycle (snapshot, daily files, monthly reconcile) that ends identical,
+> record for record, to a fresh load of the new snapshot. See the [changelog](CHANGELOG.md).
 
 ## What it does
 

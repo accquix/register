@@ -4,12 +4,11 @@ Record new questions here. Never decide them in code. When a question is answere
 to [decisions.md](decisions.md) with its date.
 
 OQ-1, 5–9, 11, 13–15 and 17–20 were answered on 2026-11-10 (D17–D30); OQ-30 on 2026-11-11 (D36). OQ-2, 16 and 21 must be done
-before the first production use (D30); OQ-3, 4, 10 and 12 are deferred. OQ-37 was answered on 2026-11-11 (D38). OQ-38–40 come from the managed PostgreSQL test of 2026-11-11; OQ-31, 38 and 39 were answered on 2026-11-11 (D39–D41), OQ-35 on 2026-11-11 (D43), OQ-41 on 2026-11-11 (D48), OQ-33 on 2026-11-11 (D49), OQ-16 on 2026-11-11 (D50). OQ-25, 26 and 29 (security
+before the first production use (D30); OQ-3, 4, 10 and 12 are deferred. OQ-37 was answered on 2026-11-11 (D38). OQ-38–40 come from the managed PostgreSQL test of 2026-11-11; OQ-31, 38 and 39 were answered on 2026-11-11 (D39–D41), OQ-35 on 2026-11-11 (D43), OQ-41 on 2026-11-11 (D48), OQ-33 on 2026-11-11 (D49), OQ-16 on 2026-11-11 (D50). OQ-2 was completed and OQ-40 answered on 2026-12-09 (D58). OQ-25, 26 and 29 (security
 review) were answered on 2026-11-10 (D31–D33).
 
 | ID | Question | Proposal |
 | --- | --- | --- |
-| OQ-2 | **Measurement spike.** Done 2026-11-10, see [spike-results.md](spike-results.md). Open part: the full chain test (snapshot → daily → reconcile) was impossible because the 2026-10-03 snapshot was already gone | Repeat the chain test after the December snapshot (about 2026-12-05): bootstrap 11-07, apply the dailies, reconcile against the December snapshot |
 | OQ-3 | Ask the Ministry of Justice (servicedesk.mssr@justice.sk) about the licence and limits of the ORSR REST API, before using it beyond single on-demand lookups | Yes, before v2 |
 | OQ-4 | The new base URL of the RPO REST API under MV SR is undocumented. It is needed only for an on-demand refresh, because the bucket covers the mirror | Ask MV SR, or skip it |
 | OQ-10 | A live "check now" refresh through the FS Lists API (optional key) | v2 |
@@ -23,4 +22,3 @@ review) were answered on 2026-11-10 (D31–D33).
 | OQ-32 | **Type generation examples instead of an SDK (D28).** The integration page shows ready commands for TypeScript (`openapi-typescript`), Go (`oapi-codegen`) and Python, about ten lines each | Documentation only; do it with the next site update |
 | OQ-34 | **Deployment skill for AI agents.** A skill file (served with the documentation site next to `llms.txt`) that walks an agent through installing and checking an instance. The site already has copyable prompts (2026-11-11) for running the register locally (Quick start), integrating it into an application (Integrating an application) and connecting the MCP tools; they point at the instance's `/openapi.json` and `/v1/capabilities` instead of restating the API | After OQ-33, built from those prompts so the two do not diverge |
 | OQ-36 | **Objections across records that never shared an IČO.** An objection covers the records linked to it by an IČO (D31). Another record of the same person with no IČO, or under a different one, is not covered until the operator names it | Needs a legal view: is a per-record objection enough, or must the operator search for the person's other records? |
-| OQ-40 | **Search during a heavy sync.** Worst case measured on PS-5 (2026-11-11): during a full first run into a second database on the same cluster, search p95 rose to 0.7–2.8 s and 0.4 % of searches timed out. Not yet measured: the monthly reconcile on a production size | Measure at the next monthly reconcile (about 2026-12-05) on PS-10 or larger |

@@ -202,5 +202,5 @@ every request with `503 database`; `serve` now refuses to start on an older sche
 
 - **Latency with the API in the same region as the database.** The numbers above include about
   20 ms per database round trip.
-- **Search during the monthly reconcile** on a production size (OQ-40). The worst case, a full
-  first run on PS-5, is measured above.
+- Search during the monthly reconcile was measured locally instead, on 2026-12-09 (D58): no
+  error, p95 22 ms. A reconcile writes far less than the full first run measured above.

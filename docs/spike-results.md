@@ -39,8 +39,35 @@ about a week earlier than expected. The bucket held only `init_2026-11-07` and t
 
 **The substitute test.** The daily files 09-26…11-07 were applied in order into an empty schema.
 For every record present in both, the hash of its last daily version was compared with its
-snapshot version. The full test can be repeated after the December snapshot (expected around
-2026-12-05).
+snapshot version. The full test was run after the December snapshot; see the next section.
+
+## The full chain test (2026-12-05…12-09)
+
+Run with the released image `1.0.0-rc.1` on a local PostgreSQL 18, exactly as an installation
+runs: `sync --every 1h`.
+
+1. **Bootstrap** on 2026-12-05 from `init_2026-11-07` (23 parts) and the 28 daily files
+   11-08…12-05: 2 294 939 records published, about 8 minutes, no file rejected.
+2. **Daily files** from 12-06 on, one pass an hour.
+3. **The December snapshot** `init_2026-12-05` reached the bucket on 2026-12-06 at 21:00 UTC (its
+   manifest), a day after its date. The next pass after the settle time reconciled it by itself:
+   23 parts at 6–13 s each, **0 records inserted, 1 updated** of 2 299 358, and 39 records marked
+   absent. The daily files had already brought every change.
+4. **The comparison.** A second, empty database was bootstrapped from `init_2026-12-05`, and both
+   databases applied the same daily files through 12-09. Of the active records:
+
+   | Check | Result |
+   | --- | --- |
+   | Identical id and `row_hash` | **2 299 816** (all) |
+   | Only in the chain database | **0** |
+   | Only in the fresh database (lost) | **0** |
+   | Same id, different hash | **0** |
+
+   The 39 records marked absent in the chain are in neither the December snapshot nor a later
+   daily file. No unit was rejected in either database.
+
+**Result:** the chain snapshot → daily files → reconcile ends exactly where a fresh load of the
+new snapshot does. OQ-2 is complete. Search during the reconcile: D58.
 
 ## Results against the pass thresholds
 
