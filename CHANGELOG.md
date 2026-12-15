@@ -16,6 +16,13 @@ announced, is in the [stability policy](docs/stability.md).
   `deploy/compose/compose.yaml` runs `sync --every 1h` and was affected; a scheduled one-shot
   `sync` was not. The API was never wrong: it reported the data as stale.
 
+### Security
+
+- **Built with Go 1.27.5.** `go.mod` now requires it, so CI and releases can no longer pick an
+  older 1.27 toolchain. Go 1.27.4 has six standard-library vulnerabilities that reach the
+  register's code (`net/http`, HTTP/2, `mime/multipart`, `encoding/json`: GO-2026-7037, 7038,
+  7039, 7049, 7051, 7052).
+
 ### Documentation
 
 - Platforms that mount volumes owned by root, such as Railway: how to give `sync` its work
