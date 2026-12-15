@@ -38,6 +38,9 @@ zmeny.
 
 - `sync` potrebuje zapisovateľný pracovný priečinok (`REGISTER_WORK_DIR`, asi 1 GB pri prvom behu) a **priame
   spojenie s databázou**, nie transakčný pooler: drží advisory lock a používa COPY.
+- Obraz beží ako uid 65532. Niektoré platformy (napríklad Railway) pripájajú zväzky vo vlastníctve roota: tam buď
+  spustite kontajner ako root nastavením platformy, alebo nechajte `REGISTER_WORK_DIR` na vlastnom disku kontajnera
+  bez zväzku (prerušené prvé sťahovanie potom začne znova).
 - `serve` môže používať transakčný pooler, napríklad PgBouncer.
 - Odchádzajúce HTTPS na úložisko RPO a na `report.financnasprava.sk`.
 - Ak databáza povoľuje spojenia len z pevných IP adries, `sync` a `serve` potrebujú statickú odchádzajúcu IP.

@@ -37,6 +37,9 @@ Only one sync runs at a time (a PostgreSQL advisory lock); an overlapping start 
 
 - `sync` needs a writable work directory (`REGISTER_WORK_DIR`, about 1 GB on the first run) and **a direct
   database connection**, not a transaction pooler: it holds an advisory lock and uses COPY.
+- The image runs as uid 65532. Some platforms (Railway, for example) mount volumes owned by root: there, either
+  run the container as root with the platform's setting, or leave `REGISTER_WORK_DIR` on the container's own disk
+  without a volume (an interrupted first download then starts again).
 - `serve` can use a transaction pooler such as PgBouncer.
 - Outbound HTTPS to the RPO bucket and to `report.financnasprava.sk`.
 - If the database allows connections only from fixed IPs, `sync` and `serve` need a static egress IP.

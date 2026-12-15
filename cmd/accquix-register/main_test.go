@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"errors"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -11,6 +12,7 @@ import (
 	"time"
 
 	"github.com/accquix/register/internal/config"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/accquix/register/internal/ingest"
@@ -278,4 +280,61 @@ func FuzzReadObjections(f *testing.F) {
 			}
 		}
 	})
+}
+
+// TestSyncEveryReconnects: a connection the database drops between two passes (maintenance, a
+// restart) must not stop the schedule: the next pass opens a new one and succeeds.
+func TestSyncEveryReconnects(t *testing.T) {
+	dsn := testkit.Database(t)
+	admin := testkit.Conn(t, dsn)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var pids []int32
+	passes := 0
+	pass := withFreshConn(dsn, func(ctx context.Context, conn *pgx.Conn) error {
+		passes++
+		if passes == 3 {
+			defer cancel() // stop after three passes, whether they succeed or not
+		}
+		var pid int32
+		if err := conn.QueryRow(ctx, `SELECT pg_backend_pid()`).Scan(&pid); err != nil {
+			return err
+		}
+		pids = append(pids, pid)
+		if passes == 1 {
+			// the database drops the connection while the pass still holds it
+			if _, err := admin.Exec(ctx, `SELECT pg_terminate_backend($1)`, pid); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	var logs bytes.Buffer
+	if err := syncEvery(ctx, time.Millisecond, slog.New(slog.NewTextHandler(&logs, nil)), pass); err != nil {
+		t.Fatal(err)
+	}
+	if len(pids) != 3 || pids[0] == pids[1] || pids[1] == pids[2] {
+		t.Fatalf("each pass must open its own connection: backends %v", pids)
+	}
+	if strings.Contains(logs.String(), "sync pass failed") {
+		t.Fatalf("a pass failed after the connection was dropped:\n%s", logs.String())
+	}
+}
+
+// TestSyncEveryKeepsGoing: a failed pass is logged and the schedule goes on.
+func TestSyncEveryKeepsGoing(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	n := 0
+	var logs bytes.Buffer
+	err := syncEvery(ctx, time.Millisecond, slog.New(slog.NewTextHandler(&logs, nil)), func(context.Context) error {
+		n++
+		if n == 3 {
+			cancel()
+		}
+		return errors.New("bucket unreachable")
+	})
+	if err != nil || n != 3 || strings.Count(logs.String(), "sync pass failed") != 3 {
+		t.Fatalf("err %v, passes %d, log:\n%s", err, n, logs.String())
+	}
 }

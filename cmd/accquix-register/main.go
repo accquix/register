@@ -218,6 +218,9 @@ func runSync(ctx context.Context, cfg config.Config, args []string, log *slog.Lo
 	} else if src != "rpo" && src != "fs" && src != "all" {
 		return fmt.Errorf("%w: unknown source %q (rpo, fs or all)", errUsage, src)
 	}
+	if *every > 0 && *every < time.Minute {
+		return fmt.Errorf("%w: --every must be at least 1m", errUsage)
+	}
 	if cfg.SyncDatabaseURL == "" {
 		return errors.New("REGISTER_SYNC_DATABASE_URL or REGISTER_DATABASE_URL is required")
 	}
@@ -239,22 +242,42 @@ func runSync(ctx context.Context, cfg config.Config, args []string, log *slog.Lo
 		return nil
 	}
 	if *every > 0 {
-		if *every < time.Minute {
-			return fmt.Errorf("%w: --every must be at least 1m", errUsage)
-		}
-		for {
-			if err := syncPass(ctx, conn, cfg, src, log); err != nil {
-				// keep going: a blocked source or a network error must not stop the schedule
-				log.Error("sync pass failed", "error", err)
-			}
-			select {
-			case <-ctx.Done():
-				return nil
-			case <-time.After(*every):
-			}
-		}
+		conn.Close(context.WithoutCancel(ctx))
+		return syncEvery(ctx, *every, log, withFreshConn(cfg.SyncDatabaseURL, func(ctx context.Context, conn *pgx.Conn) error {
+			return syncPass(ctx, conn, cfg, src, log)
+		}))
 	}
 	return syncPass(ctx, conn, cfg, src, log)
+}
+
+// syncEvery runs pass now and then once per interval until ctx ends. A failed pass is logged and
+// the schedule goes on: a blocked source or a network error must not stop it.
+func syncEvery(ctx context.Context, every time.Duration, log *slog.Logger, pass func(context.Context) error) error {
+	for {
+		if err := pass(ctx); err != nil {
+			log.Error("sync pass failed", "error", err)
+		}
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-time.After(every):
+		}
+	}
+}
+
+// withFreshConn makes a pass that opens a connection of its own and closes it at the end. A
+// connection the database dropped between passes (maintenance, a restart, a network failure) is
+// therefore never reused: otherwise every later pass would fail on it while the process stays
+// alive, and the mirror would go stale until someone restarted the sync.
+func withFreshConn(dsn string, fn func(context.Context, *pgx.Conn) error) func(context.Context) error {
+	return func(ctx context.Context) error {
+		conn, err := pgx.Connect(ctx, dsn)
+		if err != nil {
+			return fmt.Errorf("connect: %w", err)
+		}
+		defer conn.Close(context.WithoutCancel(ctx))
+		return fn(ctx, conn)
+	}
 }
 
 func syncPass(ctx context.Context, conn *pgx.Conn, cfg config.Config, src string, log *slog.Logger) error {

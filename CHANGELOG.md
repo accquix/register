@@ -5,6 +5,29 @@ Every release of Accquix Register, newest first. The format follows
 [Semantic Versioning](https://semver.org). What counts as a breaking change, and how a change is
 announced, is in the [stability policy](docs/stability.md).
 
+## [Unreleased]
+
+### Fixed
+
+- **`sync --every` recovers from a dropped database connection.** It used one connection for every
+  pass, so after the database closed it (maintenance, a restart of PostgreSQL, a network failure)
+  every later pass failed while the process stayed alive, and the mirror went stale until someone
+  restarted the sync. Each pass now opens a connection of its own. The default
+  `deploy/compose/compose.yaml` runs `sync --every 1h` and was affected; a scheduled one-shot
+  `sync` was not. The API was never wrong: it reported the data as stale.
+
+### Security
+
+- **Built with Go 1.27.5.** `go.mod` now requires it, so CI and releases can no longer pick an
+  older 1.27 toolchain. Go 1.27.4 has six standard-library vulnerabilities that reach the
+  register's code (`net/http`, HTTP/2, `mime/multipart`, `encoding/json`: GO-2026-7037, 7038,
+  7039, 7049, 7051, 7052).
+
+### Documentation
+
+- Platforms that mount volumes owned by root, such as Railway: how to give `sync` its work
+  directory.
+
 ## [1.0.0] — 2026-12-09
 
 The first stable release. The code and the contracts are those of `1.0.0-rc.1`, unchanged: no

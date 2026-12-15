@@ -1,6 +1,6 @@
 module github.com/accquix/register
 
-go 1.27
+go 1.27.5
 
 require (
 	github.com/danielgtaylor/huma/v2 v2.40.0
