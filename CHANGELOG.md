@@ -5,7 +5,9 @@ Every release of Accquix Register, newest first. The format follows
 [Semantic Versioning](https://semver.org). What counts as a breaking change, and how a change is
 announced, is in the [stability policy](docs/stability.md).
 
-## [Unreleased]
+## [1.0.1] — 2026-12-15
+
+A bug-fix and security release. The API and the other contracts are unchanged.
 
 ### Fixed
 

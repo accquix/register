@@ -1,0 +1,23 @@
+---
+title: Release 1.0.1
+type: changelog
+date: 2026-12-15
+description: "A bug-fix and security release: the hourly sync recovers from a dropped database connection, and the binaries are built with Go 1.27.5."
+changelog:
+  category: Release
+---
+
+A bug-fix and security release. The API and the other contracts are unchanged.
+
+- **The hourly sync recovers from a dropped database connection.** `sync --every` used one connection for every
+  pass. After the database closed it (maintenance, a restart of PostgreSQL, a network failure), every later pass
+  failed while the process kept running, and the data stopped updating until someone restarted the sync. Each pass
+  now opens a connection of its own. The default Docker Compose setup runs `sync --every 1h` and was affected; a
+  scheduled one-off `sync` was not. The API was never wrong: it reported the data as stale.
+- **Built with Go 1.27.5.** Go 1.27.4 has six vulnerabilities in its standard library that reach the register's
+  code. The 1.0.0 binaries attached to the GitHub release were built with it; the 1.0.0 container image was
+  already built with 1.27.5. Upgrade either way.
+- **Platforms that mount volumes owned by root**, such as Railway: [Platforms](/self-hosting/platforms) now says
+  how to give `sync` its work directory.
+
+The full list is in `CHANGELOG.md` in the repository.

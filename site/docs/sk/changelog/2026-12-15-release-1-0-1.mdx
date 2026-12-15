@@ -1,0 +1,23 @@
+---
+title: Vydanie 1.0.1
+type: changelog
+date: 2026-12-15
+description: "Opravné a bezpečnostné vydanie: hodinová synchronizácia sa zotaví z prerušeného spojenia s databázou a binárne súbory sú zostavené s Go 1.27.5."
+changelog:
+  category: Vydanie
+---
+
+Opravné a bezpečnostné vydanie. API a ostatné kontrakty sa nemenia.
+
+- **Hodinová synchronizácia sa zotaví z prerušeného spojenia s databázou.** `sync --every` používal jedno spojenie
+  pre všetky prechody. Keď ho databáza zatvorila (údržba, reštart PostgreSQL, výpadok siete), každý ďalší prechod
+  zlyhal, proces pritom bežal ďalej a dáta sa prestali aktualizovať, kým niekto synchronizáciu nereštartoval. Teraz
+  si každý prechod otvorí vlastné spojenie. Predvolená konfigurácia Docker Compose spúšťa `sync --every 1h` a chyba
+  sa jej týkala; plánovaný jednorazový `sync` nie. API sa nikdy nemýlilo: dáta označilo ako zastarané.
+- **Zostavené s Go 1.27.5.** Go 1.27.4 má v štandardnej knižnici šesť zraniteľností, ku ktorým sa kód registra
+  dostane. Binárne súbory 1.0.0 priložené k vydaniu na GitHube boli zostavené s ním; obraz kontajnera 1.0.0 už bol
+  zostavený s 1.27.5. Aktualizujte v každom prípade.
+- **Platformy, ktoré pripájajú zväzky vo vlastníctve roota**, napríklad Railway: stránka
+  [Platformy](/sk/self-hosting/platforms) teraz hovorí, ako dať `sync` pracovný priečinok.
+
+Úplný zoznam je v `CHANGELOG.md` v repozitári.
